@@ -1,6 +1,5 @@
 /* vim: set ai et ts=4 sw=4: */
 #include "ili9341.h"
-#include "stm32g4xx_hal.h"
 
 #define DELAY 0x80
 #define BUFF_SIZE ((ILI9341_WIDTH * ILI9341_HEIGHT) / 10)
