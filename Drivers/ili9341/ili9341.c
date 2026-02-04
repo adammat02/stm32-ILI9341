@@ -2,9 +2,8 @@
 #include "ili9341.h"
 #include "stm32g4xx_hal.h"
 
-// #define BUFF_SIZE
-//   ((ILI9341_WIDTH >= ILI9341_HEIGHT) ? ILI9341_WIDTH : ILI9341_HEIGHT)
 #define BUFF_SIZE ((ILI9341_WIDTH * ILI9341_HEIGHT)/10)
+#define REV16(x) (((x & 0xFF) << 8) | ((x & 0xFF00) >> 8))
 
 static uint16_t line_buffer[BUFF_SIZE];
 
@@ -243,9 +242,9 @@ static void ILI9341_WriteChar(uint16_t x, uint16_t y, char ch, FontDef font,
     for (scale_y = 0; scale_y < size; scale_y++) {
       for (j = 0; j < font.width; j++) {
         if ((b << j) & 0x8000) {
-          data = __REV16(color);
+          data = REV16(color);
         } else {
-          data = __REV16(bgcolor);
+          data = REV16(bgcolor);
         }
 
         // Repeat each pixel 'size' times for horizontal scaling
@@ -314,7 +313,7 @@ void ILI9341_FillRectangle(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
   ILI9341_SetAddressWindow(x, y, x + w - 1, y + h - 1);
 
   // Prepare whole line in a single buffer
-  uint16_t pixel = __REV16(color);
+  uint16_t pixel = REV16(color);
   uint16_t count = 0;
   uint32_t total_pixels = (uint32_t)w * h;
 
@@ -342,7 +341,7 @@ void ILI9341_DrawVLine(uint16_t x, uint16_t y, uint16_t l, uint16_t color) {
   if ((y + l - 1) >= ILI9341_HEIGHT)
     return;
 
-  uint16_t pixel = __REV16(color);
+  uint16_t pixel = REV16(color);
   for (uint8_t i = 0; i < l; ++i)
     line_buffer[i] = pixel;
 
@@ -358,7 +357,7 @@ void ILI9341_DrawHLine(uint16_t x, uint16_t y, uint16_t l, uint16_t color) {
   if ((x + l - 1) >= ILI9341_WIDTH)
     return;
 
-  uint16_t pixel = __REV16(color);
+  uint16_t pixel = REV16(color);
   for (uint8_t i = 0; i < l; ++i)
     line_buffer[i] = pixel;
 
@@ -477,7 +476,7 @@ void ILI9341_DrawBitmap(uint16_t x, uint16_t y, const uint8_t *data, uint16_t w,
     for (uint16_t j = 0; j < w; j++) {
 
       uint8_t on = read_1bpp(data, w, j, i);
-      line_buffer[count] = on ? __REV16(color) : __REV16(bg_color);
+      line_buffer[count] = on ? REV16(color) : REV16(bg_color);
       count++;
 
       if (count == BUFF_SIZE) {
